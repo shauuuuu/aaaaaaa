@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>SBAC — Diff {{ v1 }} vs {{ v2 }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#0d0f14; --surface:#161a22; --border:#2a3040; --accent:#00e5ff;
+            --add:#14532d; --add-t:#22c55e; --del:#7f1d1d; --del-t:#ef4444;
+            --text:#e2e8f0; --muted:#64748b; --mono:'JetBrains Mono',monospace; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:var(--mono); padding:2rem; }
+    h1 { font-family:'Syne',sans-serif; font-size:1.3rem; margin-bottom:1rem; }
+    h1 span { color:var(--accent); }
+    a { color:var(--accent); text-decoration:none; }
+    .file-header { background:var(--surface); border:1px solid var(--border);
+                   padding:0.6rem 1rem; border-radius:6px 6px 0 0; font-size:0.85rem;
+                   color:var(--accent); margin-top:1.5rem; }
+    pre { background:#0a0c10; border:1px solid var(--border); border-top:none;
+          border-radius:0 0 6px 6px; overflow-x:auto; font-size:0.78rem; line-height:1.6; }
+    .line { padding:0 1rem; white-space:pre; }
+    .add { background:var(--add); color:var(--add-t); }
+    .del { background:var(--del); color:var(--del-t); }
+    .hunk { color:var(--muted); background:#1e2430; }
+    .no-diff { color:var(--muted); padding:1rem; font-size:0.85rem; }
+    .back { display:inline-block; margin-bottom:1.5rem; padding:0.4rem 1rem;
+            background:#1e2430; border-radius:6px; font-size:0.82rem; }
+    .error { color:#ef4444; background:#7f1d1d22; border:1px solid #ef4444;
+             padding:0.8rem 1rem; border-radius:6px; }
+  </style>
+</head>
+<body>
+<a class="back" href="/">← Volver al repositorio</a>
+<h1>Diff <span>{{ v1 }}</span> → <span>{{ v2 }}</span></h1>
+
+{% if error %}
+  <p class="error">{{ error }}</p>
+{% elif not v1 or not v2 %}
+  <p class="no-diff">Selecciona dos versiones para comparar.</p>
+{% elif not diffs %}
+  <p class="no-diff">No se encontraron diferencias entre las versiones.</p>
+{% else %}
+  {% for filepath, lines in diffs.items() %}
+    <div class="file-header">📄 {{ filepath }}</div>
+    <pre>
+      {% if not lines %}
+        <div class="line no-diff">(sin cambios en este archivo)</div>
+      {% else %}
+        {% for line in lines %}
+          {% if line.startswith('+') and not line.startswith('+++') %}
+            <div class="line add">{{ line }}</div>
+          {% elif line.startswith('-') and not line.startswith('---') %}
+            <div class="line del">{{ line }}</div>
+          {% elif line.startswith('@@') %}
+            <div class="line hunk">{{ line }}</div>
+          {% else %}
+            <div class="line">{{ line }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    </pre>
+  {% endfor %}
+{% endif %}
+</body>
+</html>
